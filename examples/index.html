@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>web-deisgn-ball 示例</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; line-height: 1.6; }
+      section { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+      code { background: #f3f3f3; padding: 0 4px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1 id="title">web-deisgn-ball 示例页</h1>
+    <p id="intro">点击右下角的悬浮球打开菜单。开启「设计模式」后可直接编辑这段文字。</p>
+
+    <section>
+      <h2>跳转测试（开启「阻止跳转和刷新」后应被拦截）</h2>
+      <ul>
+        <li><a id="link-external" href="https://example.com/">外部链接</a></li>
+        <li><a id="link-internal" href="/examples/other.html">站内链接</a></li>
+        <li><a id="link-spa" href="/examples/spa-route">模拟 SPA 路由链接（pushState）</a></li>
+        <li><a id="link-hash" href="#hash-target">页内锚点（不拦截）</a></li>
+        <li><a id="link-download" href="/examples/other.html" download="other.html">下载链接（不拦截）</a></li>
+        <li><a id="link-blank" href="https://example.com/" target="_blank">新标签页打开（不拦截）</a></li>
+      </ul>
+      <button id="btn-location" type="button">location.href = other.html</button>
+      <form id="form" action="/examples/other.html" method="get">
+        <input name="q" value="hello" />
+        <button id="btn-submit" type="submit">提交表单</button>
+      </form>
+      <p>当前路径：<code id="route"></code></p>
+    </section>
+
+    <section>
+      <h2>动态内容</h2>
+      <p>计时器：<span id="counter">0</span></p>
+    </section>
+
+    <p id="hash-target">锚点目标</p>
+
+    <script>
+      const route = document.getElementById('route')
+      route.textContent = location.pathname
+      document.getElementById('link-spa').addEventListener('click', (e) => {
+        // 模拟 React Router / Vue Router 的 <Link>：已被 preventDefault 时放弃跳转
+        if (e.defaultPrevented) return
+        e.preventDefault()
+        history.pushState(null, '', e.currentTarget.href)
+        route.textContent = location.pathname
+      })
+      document.getElementById('btn-location').addEventListener('click', () => {
+        location.href = '/examples/other.html'
+      })
+      let n = 0
+      setInterval(() => (document.getElementById('counter').textContent = String(++n)), 1000)
+    </script>
+    <script type="module" src="/src/auto.ts"></script>
+  </body>
+</html>

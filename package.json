@@ -1,0 +1,70 @@
+{
+  "name": "web-deisgn-ball",
+  "version": "0.1.0",
+  "description": "A floating ball for front-end dev: toggle design mode, block navigation, export edited HTML.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "unpkg": "./dist/web-deisgn-ball.iife.js",
+  "jsdelivr": "./dist/web-deisgn-ball.iife.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./auto": {
+      "types": "./dist/types/auto.d.ts",
+      "import": "./dist/auto.js"
+    },
+    "./iife": "./dist/web-deisgn-ball.iife.js"
+  },
+  "sideEffects": [
+    "./src/auto.ts",
+    "./src/iife.ts",
+    "./dist/auto.js",
+    "./dist/web-deisgn-ball.iife.js"
+  ],
+  "scripts": {
+    "dev": "vite --open /examples/",
+    "build:clean": "rm -rf dist",
+    "build:vite": "vite build",
+    "build:iife": "vite build --mode iife",
+    "build:tsc": "tsc -p tsconfig.build.json",
+    "build": "run-s -ln build:*",
+    "prepack": "pnpm run build",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "pretest:e2e": "pnpm run build",
+    "test:e2e": "playwright test",
+    "test": "run-s -ln test:*",
+    "biome": "biome check .",
+    "biome:fix": "biome check --write .",
+    "check": "run-s -ln biome typecheck",
+    "test-all": "run-s -ln check test build"
+  },
+  "keywords": [
+    "design-mode",
+    "devtools",
+    "floating-ball",
+    "agent"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "2.6.7",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "npm-run-all2": "^9.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
