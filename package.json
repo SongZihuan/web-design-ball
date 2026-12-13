@@ -1,6 +1,6 @@
 {
   "name": "web-design-ball",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A floating ball for front-end dev: toggle design mode, block navigation, export edited HTML.",
   "type": "module",
   "engines": {
