@@ -1,0 +1,57 @@
+name: 代码检查和测试
+
+# 目标为 main 的 PR（含草稿），以及推送到 main，直接触发。
+on:
+  pull_request:
+    branches: [main]
+    # 写了 types 会覆盖默认值，所以默认的 opened / synchronize / reopened 也要列出
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 代码检查和测试
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码仓库
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 设置 pnpm
+        uses: pnpm/action-setup@v6
+      - name: 设置 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      - name: 安装 Playwright 浏览器
+        run: pnpm exec playwright install --with-deps chromium
+      - name: 运行代码检查
+        run: pnpm run check
+      - name: 运行测试
+        run: pnpm test
+      - name: 测试构建
+        run: pnpm run build
+      - name: 上传 Playwright 报告
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
