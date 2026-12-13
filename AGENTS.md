@@ -22,6 +22,9 @@
   - `features` 各菜单功能，一个功能一个文件。
   - `ui` 悬浮球和菜单的 DOM 与样式。
   - `disposer.ts` 副作用登记与清理。
+- `scripts` 发布脚本，只给 CI 工作流使用，`node scripts/xxx.ts` 直接运行。
+  - `package-version` 版本号、tag、包名的纯计算，测试就近放在同目录。
+  - `package-json` 读写 `package.json`。
 - `tests/unit` 单元测试（Vitest + jsdom）。
 - `tests/e2e` 端到端测试（Playwright + Chromium）。
 - `examples` 示例页，`pnpm dev` 打开，也是端到端测试的测试页。
@@ -51,10 +54,27 @@
 - 只为新行为加测试，不为覆盖率补测试。
 - 测试失败时先分清是功能坏了还是测试锁了无关细节；不为变绿放宽断言，测试挡住需求时停下来报告用户。
 
-## 代码托管
+## 代码托管与发布
 
 - 代码由 `git` 管理，修改通过 PR 合入 `main`。
-- PR 会触发 GitHub Actions 的「代码检查和测试」工作流。
+- `.github/workflows` 下三个工作流：
+  - `test.yml`：目标为 `main` 的 PR
+    触发，跑检查、测试和构建；也被下面两个工作流复用。
+  - `rc.yml`：推送到 `main` 且测试通过后，向 GitHub Packages 发布 dist-tag 为
+    `next` 的预发布版 `<正式版>-rc.<运行号>`，不发布到 npm。
+  - `release.yml`：推送 `v*` tag 时，同时向 npm 和 GitHub Packages 发布 dist-tag
+    为 `latest` 的正式版。tag 必须等于 `v` 加 `package.json` 版本、不含
+    `-`，且指向 `origin/main` 历史上的提交。npm 用可信发布，不存 token。
+- GitHub Packages 只接受带作用域的包名，CI 发布前把包名改成
+  `@songzihuan/web-design-ball`。版本号和包名都只在 CI
+  工作区修改，不提交回仓库。
+- 发正式版的步骤（打 tag 前须维护者同意）：
+  1. 在最新的 `main` 上执行 `pnpm version <patch|minor|major>`，它会生成提交
+     `x.y.z` 和 tag `vx.y.z`。这个只改版本号的提交是「通过 PR 合入」的唯一例外，
+     直接推送到 `main`。
+  2. `git push --follow-tags` 推送提交和 tag，`release.yml` 随即发布。
+  3. npm 和 GitHub Packages 是两个独立作业，只有一个失败时在 Actions
+     页面重跑失败的作业，不要重新打 tag。
 
 ## 提交前验收
 

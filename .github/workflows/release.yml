@@ -1,0 +1,105 @@
+# 推送 v* tag 时发布正式版，dist-tag 为 latest，同时发布到 npm 和 GitHub Packages。
+# 先确认 tag 指向的提交是 origin/main 的祖先，再确认 tag 与 package.json
+# 版本一致且都不含 `-`，测试通过后再发布。打 tag 前须维护者同意。
+# npm 用可信发布（OIDC），不存 token；GitHub Packages 用 GITHUB_TOKEN，
+# 包名改为 @songzihuan/web-design-ball（只改 CI 工作区）。
+# 工作流级权限只有 contents: read，发布权限只给对应的发布作业。
+name: 发布正式版
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  guard:
+    name: 校验 tag
+    runs-on: ubuntu-latest
+    steps:
+      # fetch-depth: 0 拉取完整历史，才能判断 tag 提交是不是 origin/main 的祖先。
+      - name: 检出代码仓库
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: 设置 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: 确认 tag 提交属于 origin/main
+        run: node scripts/check-release-ancestor.ts
+      - name: 确认 tag 与 package.json 正式版一致
+        run: node scripts/check-release-tag.ts
+
+  test:
+    name: 代码检查和测试
+    needs: guard
+    uses: ./.github/workflows/test.yml
+
+  npm:
+    name: 发布到 npm
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: 检出代码仓库
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 设置 pnpm
+        uses: pnpm/action-setup@v6
+      # 发布作业不使用依赖缓存，避免缓存被污染后进入正式版。
+      - name: 设置 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      # 可信发布：pnpm 用 OIDC 换取发布凭据，并自动附带 provenance。
+      # 检出是分离头指针，--no-git-checks 跳过「当前不在分支上」的检查。
+      - name: 发布到 npm
+        run: pnpm publish --tag latest --access public --no-git-checks
+
+  github-packages:
+    name: 发布到 GitHub Packages
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: 检出代码仓库
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 设置 pnpm
+        uses: pnpm/action-setup@v6
+      - name: 设置 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: "@songzihuan"
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      - name: 改用 GitHub Packages 包名
+        run: node scripts/use-github-packages-name.ts
+      - name: 发布到 GitHub Packages
+        run: pnpm publish --tag latest --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

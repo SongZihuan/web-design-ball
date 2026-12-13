@@ -1,0 +1,64 @@
+# 推送到 main 且测试通过后，向 GitHub Packages 发布预发布版，dist-tag 为 next。
+# 版本为 <正式版>-rc.<运行号>：正式版是 package.json 去掉预发布后缀的版本，
+# 若它已在 GitHub Packages 发布，则改用下一个补丁号。
+# GitHub Packages 只接受带作用域的包名，包名改为 @songzihuan/web-design-ball。
+# 版本和包名只在 CI 工作区修改，不提交回仓库。不发布到 npm。
+# 同一时间只跑一个，不取消进行中的发布。packages: write 只给发布作业。
+name: 发布预发布版
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rc-publish
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: 代码检查和测试
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    name: 发布到 GitHub Packages
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: 检出代码仓库
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 设置 pnpm
+        uses: pnpm/action-setup@v6
+      - name: 设置 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@songzihuan"
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      # 先改包名：写入预发布版本时要用带作用域的包名查询 GitHub Packages。
+      - name: 改用 GitHub Packages 包名
+        run: node scripts/use-github-packages-name.ts
+      - name: 写入预发布版本
+        run: node scripts/write-rc-version.ts
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # 检出是分离头指针，工作区也被上面两步改过，--no-git-checks 跳过 git 检查。
+      - name: 发布到 GitHub Packages
+        run: pnpm publish --tag next --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -48,6 +48,10 @@ ball.getHtml(); // 当前页面 HTML 字符串
 ball.destroy(); // 等同于 unmount()
 ```
 
+预发布版（每次合入 `main` 自动发布）在 GitHub Packages，包名为
+`@songzihuan/web-design-ball`，dist-tag 为 `next`。安装前需要在 `.npmrc` 配置
+`@songzihuan:registry=https://npm.pkg.github.com` 和 GitHub token。
+
 ### 直接在 HTML 中引入
 
 ```html

@@ -8,6 +8,10 @@
   },
   "packageManager": "pnpm@12.25.1",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SongZihuan/web-design-ball.git"
+  },
   "files": [
     "dist"
   ],

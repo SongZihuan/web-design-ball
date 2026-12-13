@@ -1,6 +1,7 @@
+# 目标为 main 的 PR（含草稿）触发，跑检查、测试和构建。这里不发布。
+# 推送到 main 由 rc.yml、推送 v* tag 由 release.yml 通过 workflow_call 复用本工作流。
 name: 代码检查和测试
 
-# 目标为 main 的 PR（含草稿），以及推送到 main，直接触发。
 on:
   pull_request:
     branches: [main]
@@ -10,15 +11,14 @@ on:
       - synchronize
       - reopened
       - ready_for_review
-  push:
-    branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: test-${{ github.ref }}
-  cancel-in-progress: true
+  group: test-${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
