@@ -1,5 +1,5 @@
 {
-  "name": "web-deisgn-ball",
+  "name": "web-design-ball",
   "version": "0.1.0",
   "description": "A floating ball for front-end dev: toggle design mode, block navigation, export edited HTML.",
   "type": "module",
@@ -14,8 +14,8 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
-  "unpkg": "./dist/web-deisgn-ball.iife.js",
-  "jsdelivr": "./dist/web-deisgn-ball.iife.js",
+  "unpkg": "./dist/web-design-ball.iife.js",
+  "jsdelivr": "./dist/web-design-ball.iife.js",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
@@ -25,13 +25,13 @@
       "types": "./dist/types/auto.d.ts",
       "import": "./dist/auto.js"
     },
-    "./iife": "./dist/web-deisgn-ball.iife.js"
+    "./iife": "./dist/web-design-ball.iife.js"
   },
   "sideEffects": [
     "./src/auto.ts",
     "./src/iife.ts",
     "./dist/auto.js",
-    "./dist/web-deisgn-ball.iife.js"
+    "./dist/web-design-ball.iife.js"
   ],
   "scripts": {
     "dev": "vite --open /examples/",

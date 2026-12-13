@@ -1,4 +1,4 @@
-# Web Deisgn Ball
+# Web Design Ball
 
 这是一个「前端开发」工具，通过导入脚本，他会在前端显示一个「悬浮球」。点击打开悬浮球，有一个菜单提供若干功能：
 
@@ -24,7 +24,7 @@
 ### 前端项目（Vue / React 等）
 
 ```bash
-npm i -D web-deisgn-ball
+npm i -D web-design-ball
 ```
 
 建议只在开发环境引入：
@@ -32,14 +32,14 @@ npm i -D web-deisgn-ball
 ```js
 // main.ts / main.tsx
 if (import.meta.env.DEV) {
-  import('web-deisgn-ball/auto'); // 引入即挂载
+  import('web-design-ball/auto'); // 引入即挂载
 }
 ```
 
 或者手动控制：
 
 ```js
-import { mount, unmount } from 'web-deisgn-ball';
+import { mount, unmount } from 'web-design-ball';
 
 const ball = mount({ designMode: false, navigationGuard: false });
 ball.setDesignMode(true);
@@ -51,7 +51,7 @@ ball.destroy(); // 等同于 unmount()
 ### 直接在 HTML 中引入
 
 ```html
-<script src="https://unpkg.com/web-deisgn-ball/dist/web-deisgn-ball.iife.js"></script>
+<script src="https://unpkg.com/web-design-ball/dist/web-design-ball.iife.js"></script>
 ```
 
 加载即挂载，并暴露全局变量 `WebDesignBall`（含 `mount` / `unmount` /

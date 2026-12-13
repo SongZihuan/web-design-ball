@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => ({
             entry: resolve(root, 'src/iife.ts'),
             name: 'WebDesignBall',
             formats: ['iife'],
-            fileName: () => 'web-deisgn-ball.iife.js',
+            fileName: () => 'web-design-ball.iife.js',
           }
         : {
             entry: {

@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-`web-deisgn-ball`
+`web-design-ball`
 是一个前端开发工具：页面引入脚本后显示一个悬浮球，菜单提供设计模式开关、阻止跳转和刷新、复制
 / 下载页面 HTML、关闭悬浮球。功能说明和使用方式见 [README.md](README.md)。
 

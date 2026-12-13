@@ -40,7 +40,7 @@ export class Disposer {
       try {
         fn();
       } catch (err) {
-        console.error('[web-deisgn-ball] dispose failed:', err);
+        console.error('[web-design-ball] dispose failed:', err);
       }
     }
   }

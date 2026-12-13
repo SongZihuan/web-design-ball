@@ -152,7 +152,7 @@ test('复制页面 HTML', async ({ page, context }) => {
     '已复制页面 HTML',
   );
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toContain('web-deisgn-ball 示例页');
+  expect(text).toContain('web-design-ball 示例页');
   expect(text).not.toContain('data-web-design-ball');
 });
 
@@ -161,7 +161,7 @@ test('IIFE 构建产物可通过 <script> 直接使用', async ({ page }) => {
   await page.setContent(
     '<!DOCTYPE html><html><body><p>plain</p></body></html>',
   );
-  await page.addScriptTag({ path: 'dist/web-deisgn-ball.iife.js' });
+  await page.addScriptTag({ path: 'dist/web-design-ball.iife.js' });
   await expect(ball(page)).toBeVisible();
   expect(
     await page.evaluate(() => typeof (window as any).WebDesignBall.mount),

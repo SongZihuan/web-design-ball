@@ -75,7 +75,7 @@ function snap(p: Position): Position {
 
 function query<T extends Element>(root: ParentNode, selector: string): T {
   const el = root.querySelector<T>(selector);
-  if (!el) throw new Error(`[web-deisgn-ball] missing ${selector}`);
+  if (!el) throw new Error(`[web-design-ball] missing ${selector}`);
   return el;
 }
 
